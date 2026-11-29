@@ -10,7 +10,7 @@ export const NAME = "bluelink-mcp";
 export const GITHUB = `https://github.com/mattoddie/${NAME}`;
 // The landing page's meta description, and the summary at the top of /llms.txt.
 export const DESCRIPTION =
-  "An open-source MCP server for Hyundai Bluelink and Kia Connect. Ask Claude and other AI assistants about your car's charge, range, locks and location, and let them pre-heat the cabin, lock up or start charging when you allow it.";
+  "Open-source Hyundai Bluelink and Kia Connect MCP server: ask Claude and other AI assistants about your car's charge, range and locks, and control it if allowed.";
 
 // The sidebar's order. Pages not listed here follow, in file order.
 const ORDER = ["", "getting-started", "clients", "configuration", "usage", "tools", "deployment", "security", "compatibility", "troubleshooting"];

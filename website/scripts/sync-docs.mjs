@@ -41,6 +41,59 @@ for (const [file, slug] of wanted) {
   else console.warn(`sync-docs: warning: ${file} not found, skipping /docs/${slug ? `${slug}/` : ""}`);
 }
 
+/**
+ * Search-result text for the main pages, by slug. Without an entry, a page's
+ * description is its first paragraph, which often reads badly out of context.
+ * Keep descriptions under 160 characters and say what someone searching would
+ * want to find.
+ */
+const SEO = {
+  "": {
+    title: "bluelink-mcp documentation: the Bluelink MCP server",
+    description:
+      "Documentation for bluelink-mcp, the open-source MCP server for Hyundai Bluelink and Kia Connect: setup, clients, configuration, tools, security and fixes.",
+  },
+  "getting-started": {
+    title: "Getting started with the Bluelink MCP server | bluelink-mcp",
+    description:
+      "Set up bluelink-mcp in about five minutes: check your Hyundai Bluelink or Kia Connect account, run it with Homebrew, uv or Docker, then ask about your car.",
+  },
+  clients: {
+    title: "Connect Claude and other MCP clients to Bluelink | bluelink-mcp",
+    description:
+      "Connect bluelink-mcp to Claude Code, Claude Desktop (with its extension), VS Code, Cursor or Codex, over Streamable HTTP or stdio.",
+  },
+  configuration: {
+    description:
+      "Every bluelink-mcp setting: your Bluelink or Kia Connect account, region, access levels for commands, location and unlock, audit log, data freshness, transport.",
+  },
+  usage: {
+    description:
+      "Example questions to ask about your Hyundai or Kia, cached and live data, how commands work, climate and charging options, unlocking and several cars.",
+  },
+  tools: {
+    title: "Bluelink MCP tool reference | bluelink-mcp",
+    description:
+      "Every bluelink-mcp tool and its arguments: vehicle status, live refresh, location, trips, energy use, climate, charging, locks, windows, hazard lights and horn.",
+  },
+  deployment: {
+    description:
+      "Run bluelink-mcp as a Docker service: Compose, the data volume, image tags, upgrades, TLS behind a reverse proxy and hardening, or install with Homebrew or pip.",
+  },
+  security: {
+    description:
+      "How bluelink-mcp limits the risks of AI controlling your Hyundai or Kia: read-only by default, separate location and unlock switches, and prompt injection.",
+  },
+  compatibility: {
+    description:
+      "Which Hyundai, Kia and Genesis regions and cars work with bluelink-mcp: Europe and the UK, North America, Australia, New Zealand, India, China and Brazil.",
+  },
+  troubleshooting: {
+    description:
+      "Fix common bluelink-mcp problems: a server that won't start, Bluelink or Kia Connect login failures, old status data, commands that time out and client issues.",
+  },
+};
+
 const ALERTS = {
   NOTE: "note",
   TIP: "tip",
@@ -110,11 +163,18 @@ function convert(file, slug) {
   const firstParagraph = md.split("\n\n").find((p) => p.trim() && !/^[#|<:`-]/.test(p.trim()));
   let description = firstParagraph ? plain(firstParagraph) : "";
   if (description.length > 160) description = `${description.slice(0, 157).replace(/\s+\S*$/, "")}…`;
+  const seo = SEO[slug] ?? {};
+  if (seo.description) {
+    if (seo.description.length > 160) throw new Error(`${file}: SEO description is over 160 characters`);
+    description = seo.description;
+  }
 
   const frontmatter = [
     "---",
     `title: ${JSON.stringify(title)}`,
     description && `description: ${JSON.stringify(description)}`,
+    // Starlight lets a page's own <title> replace the default "Title | bluelink-mcp".
+    seo.title && `head:\n  - tag: title\n    content: ${JSON.stringify(seo.title)}`,
     `editUrl: ${JSON.stringify(`${GITHUB}/edit/main/${file}`)}`,
     "---",
     `<!-- Generated from ${file} by scripts/sync-docs.mjs. Edit that file instead. -->`,
