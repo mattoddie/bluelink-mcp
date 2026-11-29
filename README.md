@@ -6,7 +6,7 @@
 
 **Talk to your Hyundai or Kia.**
 
-An open-source [Model Context Protocol](https://modelcontextprotocol.io) server for **Hyundai Bluelink** and **Kia Connect** (formerly UVO). It lets Claude and other AI assistants check your car's charge, fuel, range, locks and location, and, if you allow it, pre-heat the cabin, lock the doors or start charging.
+An open-source [Model Context Protocol](https://modelcontextprotocol.io) server for **Hyundai Bluelink** and **Kia Connect** (formerly UVO). It lets Claude and other AI assistants check your car's charge, fuel, range, locks and location, and, if you allow it, pre-heat the cabin, lock the doors or start charging. Install it with Homebrew, run it in Docker, or add it to Claude Desktop in one click.
 
 [![CI](https://github.com/mattoddie/bluelink-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mattoddie/bluelink-mcp/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mattoddie/bluelink-mcp?sort=semver)](https://github.com/mattoddie/bluelink-mcp/releases)
@@ -60,13 +60,44 @@ Every tool takes an optional `vehicle` (name, VIN or ID). You can leave it out i
 
 ## Quick start
 
-You need a Hyundai Bluelink or Kia Connect account that works in the app, and [uv](https://docs.astral.sh/uv/) or Docker. On Claude Desktop you need neither: see below. The defaults are for a Hyundai in Europe. For a Kia, add `BLUELINK_BRAND=kia`, and outside Europe set `BLUELINK_REGION`.
+You need a Hyundai Bluelink or Kia Connect account that works in the app, and an MCP client such as [Claude Code](https://claude.com/claude-code). The defaults are for a Hyundai in Europe. For a Kia, add `BLUELINK_BRAND=kia`, and outside Europe set `BLUELINK_REGION`.
+
+Pick one of these.
+
+### With Homebrew (macOS or Linux)
+
+Your MCP client starts the server when it needs it, over stdio. There's nothing to keep running and no `MCP_AUTH_TOKEN` to set. Put your app password in a file only you can read, such as `~/.config/bluelink-mcp/password`, then:
+
+```sh
+brew install mattoddie/tap/bluelink-mcp
+
+claude mcp add bluelink \
+  --env BLUELINK_USERNAME=you@example.com \
+  --env BLUELINK_PASSWORD_FILE=/path/to/bluelink-password \
+  --env BLUELINK_PIN=1234 \
+  -- "$(brew --prefix)/bin/bluelink-mcp"
+```
+
+Now ask *"How's the car doing?"* in Claude Code. For a Kia, add `--env BLUELINK_BRAND=kia`. To let it send commands to the car, add `--env BLUELINK_ALLOW_WRITES=true` (see [Safety](#safety)). `brew upgrade` picks up new releases. For Claude Desktop, see [Without the extension](docs/clients.md#without-the-extension), and for pip, see [Running without Docker](docs/deployment.md#running-without-docker).
+
+### With Docker (a long-running service)
+
+Run it once on a server or NAS and connect any number of clients over Streamable HTTP.
+
+```sh
+cp example.env .env   # fill in BLUELINK_* (BLUELINK_BRAND=kia for a Kia) and a random MCP_AUTH_TOKEN (openssl rand -hex 32)
+docker compose up -d
+claude mcp add --transport http bluelink http://<docker-host>:8080/mcp \
+  --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
+```
+
+Then ask *"How's the car doing?"* For other clients, see [Connecting MCP clients](docs/clients.md). Docker also has a [stdio mode](docs/clients.md#stdio-mode) with `docker run -i`.
 
 ### Claude Desktop extension
 
 Download `bluelink-mcp-<version>.mcpb` from the [latest release](https://github.com/mattoddie/bluelink-mcp/releases/latest) and open it, or drag it onto **Settings → Extensions** in Claude Desktop. Fill in your login, region and brand, and choose what Claude may do. One bundle works on macOS, Windows and Linux: Claude Desktop installs Python and the dependencies itself. See [Claude Desktop](docs/clients.md#claude-desktop).
 
-### Claude Code with uv (stdio)
+### Claude Code with uv (from a clone)
 
 ```sh
 git clone https://github.com/mattoddie/bluelink-mcp && cd bluelink-mcp
@@ -79,17 +110,6 @@ claude mcp add bluelink \
 ```
 
 For a Kia, add `-e BLUELINK_BRAND=kia`. Other stdio clients use the same command (`uv run --directory /path/to/bluelink-mcp bluelink-mcp`) with the same environment variables.
-
-### Docker (Streamable HTTP)
-
-```sh
-cp example.env .env   # fill in BLUELINK_* (BLUELINK_BRAND=kia for a Kia) and a random MCP_AUTH_TOKEN (openssl rand -hex 32)
-docker compose up -d
-claude mcp add --transport http bluelink http://<docker-host>:8080/mcp \
-  --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
-```
-
-Then ask *"How's the car doing?"*
 
 bluelink-mcp is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.mattoddie/bluelink-mcp) as `io.github.mattoddie/bluelink-mcp`, so clients that browse the registry can install the Docker image (over stdio) or the Claude Desktop bundle from there.
 
