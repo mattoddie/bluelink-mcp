@@ -1,6 +1,6 @@
 # Deployment
 
-This page covers running bluelink-mcp as a long-running Docker service. For a single machine, [stdio mode](clients.md#stdio-mode) with uv or `docker run -i` is simpler and opens no port.
+This page covers running bluelink-mcp as a long-running Docker service, which suits a server shared by several clients. For a single machine, [Homebrew](#with-homebrew) or another install from [Running without Docker](#running-without-docker) is simpler: your MCP client starts the server over stdio, and it opens no port.
 
 - [Docker Compose](#docker-compose)
 - [The data volume](#the-data-volume)

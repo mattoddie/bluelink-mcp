@@ -14,7 +14,7 @@ This guide takes you from nothing to asking your assistant about your car. It ta
 - A **Hyundai with Bluelink** or a **Kia with Kia Connect** (formerly UVO), and an account that works in the official app. Genesis Connect works in some regions too. See [Compatibility](compatibility.md) for brands and regions.
 - Your account **email, password and PIN**. The PIN is the 4-digit code the app asks for before remote commands.
 - An MCP client such as [Claude Code](https://claude.com/claude-code) or Claude Desktop.
-- Either **[uv](https://docs.astral.sh/uv/)** (to run it directly) or **Docker** (to run it as a service).
+- One of **[Homebrew](https://brew.sh)** (macOS or Linux), **[uv](https://docs.astral.sh/uv/)** (from a clone) or **Docker** (to run it as a service).
 
 ## 1. Check your account in the app
 
@@ -25,9 +25,28 @@ Open the Bluelink app (or the Kia Connect app for a Kia) and make sure you can s
 
 ## 2. Run the server
 
-Choose one of the two options.
+Choose one of the options below. Whichever you pick, the default region is Europe and the brand Hyundai. For a Kia, set `BLUELINK_BRAND=kia` (or `genesis` for a Genesis). For other regions, set `BLUELINK_REGION=usa` (or `canada`, `australia` and so on). See [Configuration](configuration.md#choosing-a-region).
 
-### Option A: uv (stdio, simplest)
+> [!TIP]
+> On Claude Desktop, the one-click bundle is simpler still: download `bluelink-mcp-<version>.mcpb` from the [latest release](https://github.com/mattoddie/bluelink-mcp/releases/latest) and open it. See [Claude Desktop](clients.md#claude-desktop).
+
+### Option A: Homebrew (macOS or Linux)
+
+Your MCP client starts the server when it needs it, over stdio. There's nothing to keep running and nothing listens on the network. Put your app password in a file only you can read, such as `~/.config/bluelink-mcp/password`, then:
+
+```sh
+brew install mattoddie/tap/bluelink-mcp
+
+claude mcp add bluelink \
+  --env BLUELINK_USERNAME=you@example.com \
+  --env BLUELINK_PASSWORD_FILE=/path/to/bluelink-password \
+  --env BLUELINK_PIN=1234 \
+  -- "$(brew --prefix)/bin/bluelink-mcp"
+```
+
+For a Kia, add `--env BLUELINK_BRAND=kia`. `brew upgrade` picks up new releases. For Claude Desktop without the bundle, see [Without the extension](clients.md#without-the-extension). Other stdio clients use the same command and environment variables (see [Connecting MCP clients](clients.md)).
+
+### Option B: uv (from a clone)
 
 Your MCP client starts the server when it needs it. Nothing listens on the network.
 
@@ -41,11 +60,11 @@ claude mcp add bluelink \
   -- uv run --directory "$PWD" bluelink-mcp
 ```
 
-The default region is Europe and the brand Hyundai. For a Kia, add `-e BLUELINK_BRAND=kia` (or `genesis` for a Genesis). For other regions, add `-e BLUELINK_REGION=usa` (or `canada`, `australia` and so on). See [Configuration](configuration.md#choosing-a-region).
+For a Kia, add `-e BLUELINK_BRAND=kia`.
 
-### Option B: Docker (Streamable HTTP)
+### Option C: Docker (a long-running service)
 
-One long-running container that several clients and machines can share.
+One long-running container that several clients and machines can share, over Streamable HTTP.
 
 ```sh
 mkdir bluelink-mcp && cd bluelink-mcp
@@ -86,7 +105,7 @@ Out of the box the assistant can look but not touch. To let it lock the car, pre
 BLUELINK_ALLOW_WRITES=true
 ```
 
-With uv, add `-e BLUELINK_ALLOW_WRITES=true` to the `claude mcp add` command. With Docker, add it to `.env` and run `docker compose up -d`. Then try *"Warm the car up to 21 degrees for 15 minutes"*.
+With Homebrew or uv, add `--env BLUELINK_ALLOW_WRITES=true` to the `claude mcp add` command. With Docker, add it to `.env` and run `docker compose up -d`. Then try *"Warm the car up to 21 degrees for 15 minutes"*.
 
 Unlocking is separate and needs `BLUELINK_ALLOW_UNLOCK=true` as well. Read [Security](security.md) before turning it on.
 
