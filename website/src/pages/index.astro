@@ -5,6 +5,7 @@ import { DESCRIPTION as description } from "../lib/llms";
 
 const GITHUB = "https://github.com/mattoddie/bluelink-mcp";
 const title = "bluelink-mcp: Hyundai Bluelink and Kia Connect MCP server";
+const VIDEO = { id: "LI47clju2HE", title: "Pre-heat your car from bed with AI: the bluelink-mcp trailer", seconds: 66 };
 
 const groupIcons: Record<string, string> = {
   status: "🚗",
@@ -76,6 +77,20 @@ const brewConnectSnippet = `claude mcp add bluelink \\
         runtimePlatform: ["macOS", "Linux", "Windows", "Docker"],
         author: { "@type": "Person", name: "Matt Oddie", url: "https://mattoddie.dev/" },
         isPartOf: { "@type": "WebSite", name: "MCP servers by Matt Oddie", url: "https://mcp.mattoddie.dev/" },
+      })}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: VIDEO.title,
+        description: "Ask Claude whether the car's charged and to warm it up, without getting out of bed.",
+        thumbnailUrl: new URL("/trailer-poster.jpg", Astro.site).href,
+        uploadDate: "2026-12-02",
+        duration: `PT${Math.floor(VIDEO.seconds / 60)}M${VIDEO.seconds % 60}S`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${VIDEO.id}`,
+        contentUrl: `https://www.youtube.com/watch?v=${VIDEO.id}`,
       })}
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -219,6 +234,21 @@ const brewConnectSnippet = `claude mcp add bluelink \\
         <div><strong>3</strong><span>brands</span></div>
         <div><strong>9</strong><span>regions</span></div>
         <div><strong>1</strong><span>server, via Docker or Homebrew</span></div>
+      </section>
+
+      <!-- Trailer: a poster that links to YouTube, swapped for the player on click so nothing loads from YouTube until then -->
+      <section class="section wrap" aria-labelledby="trailer-h">
+        <div class="section-head">
+          <p class="kicker">See it in action</p>
+          <h2 id="trailer-h">Minus three. Is the car ready?</h2>
+        </div>
+        <div class="trailer">
+          <a class="trailer-play" href={`https://www.youtube.com/watch?v=${VIDEO.id}`} data-video={VIDEO.id} data-title={VIDEO.title}>
+            <img src="/trailer-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+            <span class="trailer-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg></span>
+            <span class="trailer-label">Play the trailer <span>1:06</span></span>
+          </a>
+        </div>
       </section>
 
       <!-- Examples -->
@@ -448,6 +478,21 @@ const brewConnectSnippet = `claude mcp add bluelink \\
     </footer>
 
     <script>
+      // Trailer: swap the poster for the YouTube player (privacy-enhanced mode) when it's clicked.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a.trailer-play")) {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+          frame.title = link.dataset.title ?? "Video";
+          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          link.replaceWith(frame);
+          frame.focus();
+        });
+      }
+
       // Copy buttons
       for (const btn of document.querySelectorAll<HTMLButtonElement>("button.copy")) {
         btn.addEventListener("click", async () => {
@@ -727,6 +772,34 @@ const brewConnectSnippet = `claude mcp add bluelink \\
       /* Sections */
       .section { padding: 110px 0 0; }
       .section-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+      .trailer {
+        position: relative; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; overflow: hidden;
+        border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(14, 165, 233, 0.18), 0 0 80px rgba(14, 165, 233, 0.18);
+      }
+      .trailer iframe, .trailer-play, .trailer-play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .trailer-play { display: block; color: #fff; text-decoration: none; }
+      .trailer-play img { object-fit: cover; transition: transform 0.6s ease, filter 0.3s ease; }
+      .trailer-play:hover img, .trailer-play:focus-visible img { transform: scale(1.02); filter: brightness(0.85); }
+      .trailer-btn {
+        position: absolute; left: 86%; top: 15%; width: 84px; height: 84px; margin: -42px 0 0 -42px; /* in the open sky above the roofs, clear of the headline and the car */
+        display: grid; place-items: center; border-radius: 50%; color: #03121f;
+        background: linear-gradient(135deg, var(--accent-soft), var(--sky), var(--blue));
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08), 0 12px 40px rgba(14, 165, 233, 0.45);
+        transition: transform 0.2s ease;
+      }
+      .trailer-btn svg { margin-left: 4px; }
+      .trailer-play:hover .trailer-btn, .trailer-play:focus-visible .trailer-btn { transform: scale(1.08); }
+      .trailer-label {
+        position: absolute; right: 20px; bottom: 18px; padding: 8px 14px; border-radius: 999px;
+        background: rgba(6, 10, 16, 0.72); border: 1px solid var(--line); font: 600 14px var(--sans);
+      }
+      .trailer-label span { color: var(--muted); font: 500 13px var(--mono); margin-left: 6px; }
+      @media (max-width: 640px) {
+        .trailer-btn { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+        .trailer-btn svg { width: 22px; height: 22px; }
+        .trailer-label { display: none; }
+      }
       .section-head.left { text-align: left; margin: 0; }
       .kicker { margin: 0 0 12px; font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: #38bdf8; }
       h2 { font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; }
