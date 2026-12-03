@@ -14,7 +14,7 @@ updates:
   - package-ecosystem: npm
     directory: /website
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       website:
         patterns: ["*"]
