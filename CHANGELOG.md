@@ -6,6 +6,14 @@ For bluelink-mcp, the "public API" is the set of tool names, their arguments and
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-12
+
+A maintenance release with updated build tooling. bluelink-mcp still has 24 tools (7 read, 16 write and 1 unlock).
+
+### Changed
+
+- The package is built with `uv_build` 0.13.13 or later.
+
 ## [0.6.2] - 2026-12-06
 
 A maintenance release with updated dependencies. bluelink-mcp still has 24 tools (7 read, 16 write and 1 unlock).
@@ -187,7 +195,8 @@ This release follows a security review. **It has breaking changes**; check the f
 - Multi-arch Docker image (`linux/amd64`, `linux/arm64`) published to GHCR on each release, with SBOM and provenance attestation.
 - Documentation and website, including a tool reference generated from the code.
 
-[Unreleased]: https://github.com/mattoddie/bluelink-mcp/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/mattoddie/bluelink-mcp/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/mattoddie/bluelink-mcp/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/mattoddie/bluelink-mcp/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/mattoddie/bluelink-mcp/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mattoddie/bluelink-mcp/compare/v0.5.0...v0.6.0
