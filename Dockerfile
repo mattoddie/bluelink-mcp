@@ -3,7 +3,7 @@
 # The app is pure Python, so the build stage always runs on the build
 # machine's own platform. Multi-arch builds don't run uv under emulation.
 # Base images are pinned by digest (Dependabot updates them); the tags are for reading.
-FROM --platform=$BUILDPLATFORM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS build
+FROM --platform=$BUILDPLATFORM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:b9fddcde095a7aeafd499024adb8927df6619c7c5672f5ff7126474715f62ba4 /uv /bin/uv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -18,7 +18,7 @@ ARG VERSION
 RUN if [ -n "$VERSION" ]; then uv version --frozen "$VERSION"; fi \
  && rm -rf .venv && uv sync --frozen --no-dev --no-editable --compile-bytecode
 
-FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
+FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 LABEL org.opencontainers.image.title="bluelink-mcp" \
       org.opencontainers.image.description="MCP server for Hyundai Bluelink and Kia Connect" \
       org.opencontainers.image.source="https://github.com/mattoddie/bluelink-mcp" \
