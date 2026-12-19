@@ -14,6 +14,7 @@
     "sharp": "^0.35.6"
   },
   "overrides": {
-    "postcss-selector-parser": "^7.1.6"
+    "postcss-selector-parser": "^7.1.6",
+    "css-what": "^8.1.0"
   }
 }
