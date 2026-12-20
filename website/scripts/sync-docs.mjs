@@ -19,7 +19,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE } from "../site.config.mjs";
+import { BASE, NOINDEX } from "../site.config.mjs";
 
 const site = dirname(dirname(fileURLToPath(import.meta.url)));
 const repo = dirname(site);
@@ -170,12 +170,16 @@ function convert(file, slug) {
     description = seo.description;
   }
 
+  const head = [
+    seo.title && `  - tag: title\n    content: ${JSON.stringify(seo.title)}`,
+    NOINDEX.includes(slug) && "  - tag: meta\n    attrs:\n      name: robots\n      content: noindex",
+  ].filter(Boolean);
   const frontmatter = [
     "---",
     `title: ${JSON.stringify(title)}`,
     description && `description: ${JSON.stringify(description)}`,
     // Starlight lets a page's own <title> replace the default "Title | bluelink-mcp".
-    seo.title && `head:\n  - tag: title\n    content: ${JSON.stringify(seo.title)}`,
+    head.length ? `head:\n${head.join("\n")}` : "",
     `editUrl: ${JSON.stringify(`${GITHUB}/edit/main/${file}`)}`,
     "---",
     `<!-- Generated from ${file} by scripts/sync-docs.mjs. Edit that file instead. -->`,
