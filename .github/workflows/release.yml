@@ -276,11 +276,11 @@ jobs:
             echo
             echo "## Claude Desktop"
             echo
-            echo "Download \`bluelink-mcp-$version.mcpb\` and open it to install bluelink-mcp as a Claude Desktop extension. One bundle works on macOS, Windows and Linux: Claude Desktop installs Python and the dependencies with uv. See [Claude Desktop](https://bluelink-mcp.mattoddie.dev/docs/clients/#claude-desktop) for the settings."
+            echo "Download \`bluelink-mcp-$version.mcpb\` and open it to install bluelink-mcp as a Claude Desktop extension. One bundle works on macOS, Windows and Linux: Claude Desktop installs Python and the dependencies with uv. See [Claude Desktop](https://mcp.mattoddie.dev/bluelink/docs/clients/#claude-desktop) for the settings."
             echo
             echo "## Without Docker"
             echo
-            echo "Install with [Homebrew](https://github.com/mattoddie/homebrew-tap) on macOS or Linux: \`brew install mattoddie/tap/bluelink-mcp\`. Or install the wheel and its hash-locked dependencies into a virtualenv with Python 3.12 or later: \`pip install --require-hashes -r bluelink-mcp-$version-requirements.txt\`, then \`pip install --no-deps $wheel\`. See [Running without Docker](https://bluelink-mcp.mattoddie.dev/docs/deployment/#running-without-docker)."
+            echo "Install with [Homebrew](https://github.com/mattoddie/homebrew-tap) on macOS or Linux: \`brew install mattoddie/tap/bluelink-mcp\`. Or install the wheel and its hash-locked dependencies into a virtualenv with Python 3.12 or later: \`pip install --require-hashes -r bluelink-mcp-$version-requirements.txt\`, then \`pip install --no-deps $wheel\`. See [Running without Docker](https://mcp.mattoddie.dev/bluelink/docs/deployment/#running-without-docker)."
           } >> notes.md
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
