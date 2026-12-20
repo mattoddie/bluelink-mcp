@@ -95,4 +95,4 @@ To see the library's requests, run the server with `LOG_LEVEL=debug`. Never past
 
 ## The website
 
-The site at [bluelink-mcp.mattoddie.dev](https://bluelink-mcp.mattoddie.dev) is in `website/`. It's built with Astro and Starlight from the Markdown in `docs/`, so edit the docs here and the site follows. See [`website/README.md`](../website/README.md).
+The site at [mcp.mattoddie.dev/bluelink](https://mcp.mattoddie.dev/bluelink/) is in `website/`. It's built with Astro and Starlight from the Markdown in `docs/`, so edit the docs here and the site follows. See [`website/README.md`](../website/README.md).

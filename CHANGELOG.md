@@ -6,6 +6,10 @@ For bluelink-mcp, the "public API" is the set of tool names, their arguments and
 
 ## [Unreleased]
 
+### Changed
+
+- The website and docs moved to [mcp.mattoddie.dev/bluelink](https://mcp.mattoddie.dev/bluelink/), next to the other MCP servers. The old address, bluelink-mcp.mattoddie.dev, redirects there.
+
 ## [0.6.4] - 2026-12-19
 
 A maintenance release with updated dependencies. bluelink-mcp still has 24 tools (7 read, 16 write and 1 unlock).

@@ -16,7 +16,7 @@ uv run python scripts/registry.py check          # server.json matches the manif
 
 - `src/bluelink_mcp/`: the server (`server.py`) and the car API client (`client.py`)
 - `tests/`: the tests
-- `docs/`: the user docs. `website/` (the site at bluelink-mcp.mattoddie.dev) copies them in at build time, so edit `docs/`, not the website.
+- `docs/`: the user docs. `website/` (the site at mcp.mattoddie.dev/bluelink) copies them in at build time, so edit `docs/`, not the website.
 
 ## Rules
 

@@ -22,7 +22,7 @@ FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c
 LABEL org.opencontainers.image.title="bluelink-mcp" \
       org.opencontainers.image.description="MCP server for Hyundai Bluelink and Kia Connect" \
       org.opencontainers.image.source="https://github.com/mattoddie/bluelink-mcp" \
-      org.opencontainers.image.documentation="https://bluelink-mcp.mattoddie.dev/docs/" \
+      org.opencontainers.image.documentation="https://mcp.mattoddie.dev/bluelink/docs/" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.mattoddie/bluelink-mcp"
 RUN useradd --create-home --uid 1000 app && mkdir /data && chown app /data

@@ -13,9 +13,9 @@ An open-source [Model Context Protocol](https://modelcontextprotocol.io) server 
 [![Container image](https://img.shields.io/badge/ghcr.io-mattoddie%2Fbluelink--mcp-2496ED?logo=docker&logoColor=white)](https://github.com/mattoddie/bluelink-mcp/pkgs/container/bluelink-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**[bluelink-mcp.mattoddie.dev](https://bluelink-mcp.mattoddie.dev)**
+**[mcp.mattoddie.dev/bluelink](https://mcp.mattoddie.dev/bluelink/)**
 
-[Quick start](#quick-start) · [Documentation](https://bluelink-mcp.mattoddie.dev/docs/) · [Tool reference](docs/tools.md) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Documentation](https://mcp.mattoddie.dev/bluelink/docs/) · [Tool reference](docs/tools.md) · [Contributing](CONTRIBUTING.md)
 
 <a href="https://www.youtube.com/watch?v=LI47clju2HE"><img src="docs/assets/trailer.jpg" alt="Watch the bluelink-mcp trailer on YouTube (1:06)" width="640"></a>
 

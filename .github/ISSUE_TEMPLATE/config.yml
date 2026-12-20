@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/mattoddie/bluelink-mcp/security/advisories/new
     about: Please report vulnerabilities privately, not as a public issue.
   - name: 📖 Documentation
-    url: https://bluelink-mcp.mattoddie.dev/docs/
+    url: https://mcp.mattoddie.dev/bluelink/docs/
     about: Setup, configuration, troubleshooting and the full tool reference.

@@ -7,7 +7,7 @@
     "url": "https://github.com/mattoddie/bluelink-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://bluelink-mcp.mattoddie.dev",
+  "websiteUrl": "https://mcp.mattoddie.dev/bluelink/",
   "version": "0.0.0-dev",
   "packages": [
     {

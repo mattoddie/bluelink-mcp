@@ -13,8 +13,8 @@
     "type": "git",
     "url": "https://github.com/mattoddie/bluelink-mcp"
   },
-  "homepage": "https://bluelink-mcp.mattoddie.dev",
-  "documentation": "https://bluelink-mcp.mattoddie.dev/docs/clients/#claude-desktop",
+  "homepage": "https://mcp.mattoddie.dev/bluelink/",
+  "documentation": "https://mcp.mattoddie.dev/bluelink/docs/clients/#claude-desktop",
   "support": "https://github.com/mattoddie/bluelink-mcp/issues",
   "icon": "icon.png",
   "server": {
