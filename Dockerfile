@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
-# The app is pure Python, so the build stage always runs on the build
-# machine's own platform. Multi-arch builds don't run uv under emulation.
 # Base images are pinned by digest (Dependabot updates them); the tags are for reading.
+
+# The tests run once, natively on the build machine, rather than under emulation
+# for every platform.
 FROM --platform=$BUILDPLATFORM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:b9fddcde095a7aeafd499024adb8927df6619c7c5672f5ff7126474715f62ba4 /uv /bin/uv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
@@ -15,8 +16,19 @@ COPY docs ./docs
 RUN uv sync --locked && uv run pytest -q && uv run python scripts/gen_tool_docs.py --check
 # Release builds pass the version from the Git tag (e.g. 1.2.3).
 ARG VERSION
-RUN if [ -n "$VERSION" ]; then uv version --frozen "$VERSION"; fi \
- && rm -rf .venv && uv sync --frozen --no-dev --no-editable --compile-bytecode
+RUN if [ -n "$VERSION" ]; then uv version --frozen "$VERSION"; fi
+
+# The runtime virtualenv is built on the target platform (under emulation for
+# the other architectures), because dependencies such as pydantic-core ship
+# compiled extensions: a venv built on amd64 doesn't load on arm64. Copying the
+# project from the build stage means the image is only built if the tests pass.
+FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS venv
+COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:b9fddcde095a7aeafd499024adb8927df6619c7c5672f5ff7126474715f62ba4 /uv /bin/uv
+ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+COPY --from=build /app/pyproject.toml /app/uv.lock /app/README.md /app/LICENSE ./
+COPY --from=build /app/src ./src
+RUN uv sync --frozen --no-dev --no-editable --compile-bytecode
 
 FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 LABEL org.opencontainers.image.title="bluelink-mcp" \
@@ -26,7 +38,7 @@ LABEL org.opencontainers.image.title="bluelink-mcp" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.mattoddie/bluelink-mcp"
 RUN useradd --create-home --uid 1000 app && mkdir /data && chown app /data
-COPY --from=build /app/.venv /app/.venv
+COPY --from=venv /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     MCP_TRANSPORT=http \
