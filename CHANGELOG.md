@@ -6,6 +6,10 @@ For bluelink-mcp, the "public API" is the set of tool names, their arguments and
 
 ## [Unreleased]
 
+### Fixed
+
+- The `linux/arm64` Docker image now starts on arm64 hosts such as a Raspberry Pi. It had been built with amd64 copies of compiled dependencies such as pydantic-core, so it crashed at startup with `ImportError: cannot import name 'ArgsKwargs'` ([#72](https://github.com/mattoddie/bluelink-mcp/issues/72)).
+
 ### Changed
 
 - The website and docs moved to [mcp.mattoddie.dev/bluelink](https://mcp.mattoddie.dev/bluelink/), next to the other MCP servers. The old address, bluelink-mcp.mattoddie.dev, redirects there.

@@ -222,10 +222,28 @@ jobs:
           docker logs smoke
           docker rm -f smoke
 
-      - name: Build all platforms
+      - name: Build (linux/arm64)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/arm64
+          load: true
+          tags: bluelink-mcp:ci-arm64
           build-args: VERSION=0.0.0+ci
           cache-from: type=gha
+
+      # Runs the arm64 image under emulation over stdio, so it fails if the image
+      # carries compiled dependencies for another architecture.
+      - name: Smoke test (linux/arm64)
+        run: |
+          {
+            echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}'
+            echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+            echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+            sleep 15
+          } | docker run -i --rm --platform linux/arm64 -e MCP_TRANSPORT=stdio \
+                -e BLUELINK_USERNAME=ci@example.com -e BLUELINK_PASSWORD=ci \
+                bluelink-mcp:ci-arm64 > out.jsonl
+          tools=$(jq -s 'map(select(.id == 2))[0].result.tools | length' out.jsonl)
+          echo "Tools registered: $tools"
+          test "$tools" -gt 0
