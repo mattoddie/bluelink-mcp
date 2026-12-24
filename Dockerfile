@@ -4,7 +4,7 @@
 
 # The tests run once, natively on the build machine, rather than under emulation
 # for every platform.
-FROM --platform=$BUILDPLATFORM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS build
+FROM --platform=$BUILDPLATFORM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:b9fddcde095a7aeafd499024adb8927df6619c7c5672f5ff7126474715f62ba4 /uv /bin/uv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -22,7 +22,7 @@ RUN if [ -n "$VERSION" ]; then uv version --frozen "$VERSION"; fi
 # the other architectures), because dependencies such as pydantic-core ship
 # compiled extensions: a venv built on amd64 doesn't load on arm64. Copying the
 # project from the build stage means the image is only built if the tests pass.
-FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS venv
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS venv
 COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:b9fddcde095a7aeafd499024adb8927df6619c7c5672f5ff7126474715f62ba4 /uv /bin/uv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -30,7 +30,7 @@ COPY --from=build /app/pyproject.toml /app/uv.lock /app/README.md /app/LICENSE .
 COPY --from=build /app/src ./src
 RUN uv sync --frozen --no-dev --no-editable --compile-bytecode
 
-FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017
 LABEL org.opencontainers.image.title="bluelink-mcp" \
       org.opencontainers.image.description="MCP server for Hyundai Bluelink and Kia Connect" \
       org.opencontainers.image.source="https://github.com/mattoddie/bluelink-mcp" \
