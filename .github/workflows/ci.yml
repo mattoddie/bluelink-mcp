@@ -240,7 +240,12 @@ jobs:
             echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}'
             echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
             echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-            sleep 15
+            # Closing stdin stops the server, and starting it under emulation can take
+            # over 20 seconds, so wait for the reply rather than for a fixed time.
+            for _ in $(seq 120); do
+              if jq -se 'any(.id == 2)' out.jsonl > /dev/null 2>&1; then break; fi
+              sleep 1
+            done
           } | docker run -i --rm --platform linux/arm64 -e MCP_TRANSPORT=stdio \
                 -e BLUELINK_USERNAME=ci@example.com -e BLUELINK_PASSWORD=ci \
                 bluelink-mcp:ci-arm64 > out.jsonl
